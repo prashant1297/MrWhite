@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+
+.idea/
+
+venv/
+.venv/
+
+*.pem
+.env
+
+node_modules/
+
+.DS_Store
+Thumbs.db

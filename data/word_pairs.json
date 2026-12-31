@@ -1,0 +1,19 @@
+{
+  "pairs": [
+    {"civilian": "Coffee", "undercover": "Tea"},
+    {"civilian": "Cat", "undercover": "Dog"},
+    {"civilian": "Guitar", "undercover": "Violin"},
+    {"civilian": "Rain", "undercover": "Snow"},
+    {"civilian": "Pizza", "undercover": "Burger"},
+    {"civilian": "Beach", "undercover": "Pool"},
+    {"civilian": "Train", "undercover": "Bus"},
+    {"civilian": "Moon", "undercover": "Sun"},
+    {"civilian": "Pen", "undercover": "Pencil"},
+    {"civilian": "Chair", "undercover": "Sofa"},
+    {"civilian": "Cricket", "undercover": "Baseball"},
+    {"civilian": "Mango", "undercover": "Peach"},
+    {"civilian": "Bike", "undercover": "Scooter"},
+    {"civilian": "River", "undercover": "Lake"},
+    {"civilian": "Shirt", "undercover": "T-shirt"}
+  ]
+}

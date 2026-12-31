@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. White — Game</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="game-container">
+
+        <!-- Game Section (left) -->
+        <div class="game-section">
+            <div class="section-header">
+                <span>Game · <span class="game-id" id="game-id-display">----</span></span>
+                <span class="phase-badge" id="phase-badge">Lobby</span>
+            </div>
+
+            <div id="role-banner" class="role-banner" style="display: none; margin: 16px 16px 0;"></div>
+
+            <div class="game-content" id="game-content">
+                <p class="status-msg">Connecting...</p>
+            </div>
+        </div>
+
+        <!-- Resize Handle -->
+        <div class="resize-handle" id="resize-handle"></div>
+
+        <!-- Chat Section (right) -->
+        <div class="chat-section" id="chat-section">
+            <div class="section-header">Chat</div>
+
+            <div class="chat-messages" id="chat-messages"></div>
+
+            <div class="chat-input-area">
+                <input type="text" id="chat-input" placeholder="Type a message..." maxlength="200" autocomplete="off">
+                <button class="btn btn-primary" id="chat-send-btn">Send</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/js/constants.js"></script>
+    <script src="/static/js/ui.js"></script>
+    <script src="/static/js/app.js"></script>
+    <script>
+        (function () {
+            const handle = document.getElementById("resize-handle");
+            const chat = document.getElementById("chat-section");
+            const isMobile = () => window.innerWidth <= 768;
+            let dragging = false;
+
+            handle.addEventListener("mousedown", startDrag);
+            handle.addEventListener("touchstart", startDrag, { passive: false });
+
+            function startDrag(e) {
+                e.preventDefault();
+                dragging = true;
+                handle.classList.add("dragging");
+                document.body.style.cursor = isMobile() ? "row-resize" : "col-resize";
+                document.body.style.userSelect = "none";
+                document.addEventListener("mousemove", onDrag);
+                document.addEventListener("touchmove", onDrag, { passive: false });
+                document.addEventListener("mouseup", stopDrag);
+                document.addEventListener("touchend", stopDrag);
+            }
+
+            function onDrag(e) {
+                if (!dragging) return;
+                e.preventDefault();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+                if (isMobile()) {
+                    const containerHeight = window.innerHeight;
+                    const chatHeight = containerHeight - clientY;
+                    const clamped = Math.max(120, Math.min(chatHeight, containerHeight - 150));
+                    chat.style.height = clamped + "px";
+                } else {
+                    const containerWidth = window.innerWidth;
+                    const chatWidth = containerWidth - clientX;
+                    const clamped = Math.max(200, Math.min(chatWidth, containerWidth * 0.6));
+                    chat.style.width = clamped + "px";
+                }
+            }
+
+            function stopDrag() {
+                dragging = false;
+                handle.classList.remove("dragging");
+                document.body.style.cursor = "";
+                document.body.style.userSelect = "";
+                document.removeEventListener("mousemove", onDrag);
+                document.removeEventListener("touchmove", onDrag);
+                document.removeEventListener("mouseup", stopDrag);
+                document.removeEventListener("touchend", stopDrag);
+            }
+        })();
+    </script>
+</body>
+</html>

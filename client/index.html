@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. White</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="landing-container">
+        <h1 class="landing-title">Mr. White</h1>
+        <p class="landing-subtitle">A social deduction game</p>
+
+        <div class="landing-panels">
+            <div class="panel">
+                <h2>Create Game</h2>
+                <div class="form-group">
+                    <label for="host-name">Your Name</label>
+                    <input type="text" id="host-name" placeholder="Enter your name" maxlength="20" autocomplete="off">
+                </div>
+                <button class="btn btn-primary" id="create-btn" disabled>Create Game</button>
+            </div>
+
+            <span class="divider-text">or</span>
+
+            <div class="panel">
+                <h2>Join Game</h2>
+                <div class="form-group">
+                    <label for="join-name">Your Name</label>
+                    <input type="text" id="join-name" placeholder="Enter your name" maxlength="20" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="game-code">Game Code</label>
+                    <input type="text" id="game-code" placeholder="e.g. XKRM" maxlength="4" autocomplete="off" style="text-transform: uppercase; letter-spacing: 4px; text-align: center;">
+                </div>
+                <button class="btn btn-primary" id="join-btn" disabled>Join Game</button>
+            </div>
+        </div>
+
+        <div id="error-container" style="margin-top: 16px; max-width: 700px; width: 100;"></div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/static/js/constants.js"></script>
+    <script>
+        const socket = io();
+
+        const hostNameInput = document.getElementById("host-name");
+        const joinNameInput = document.getElementById("join-name");
+        const gameCodeInput = document.getElementById("game-code");
+        const createBtn = document.getElementById("create-btn");
+        const joinBtn = document.getElementById("join-btn");
+        const errorContainer = document.getElementById("error-container");
+
+        function validateCreate() {
+            createBtn.disabled = !hostNameInput.value.trim();
+        }
+
+        function validateJoin() {
+            joinBtn.disabled = !(joinNameInput.value.trim() && gameCodeInput.value.trim().length === 4);
+        }
+
+        hostNameInput.addEventListener("input", validateCreate);
+        joinNameInput.addEventListener("input", validateJoin);
+        gameCodeInput.addEventListener("input", () => {
+            gameCodeInput.value = gameCodeInput.value.toUpperCase().replace(/[^A-Z]/g, "");
+            validateJoin();
+        });
+
+        function showError(msg) {
+            errorContainer.innerHTML = `<div class="error-msg">${escapeHtml(msg)}</div>`;
+            setTimeout(() => { errorContainer.innerHTML = ""; }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        createBtn.addEventListener("click", () => {
+            const name = hostNameInput.value.trim();
+            if (!name) return;
+            createBtn.disabled = true;
+            socket.emit(ClientEvent.CREATE_GAME, { player_name: name });
+        });
+
+        joinBtn.addEventListener("click", () => {
+            const name = joinNameInput.value.trim();
+            const code = gameCodeInput.value.trim().toUpperCase();
+            if (!name || code.length !== 4) return;
+            joinBtn.disabled = true;
+            socket.emit(ClientEvent.JOIN_GAME, { game_id: code, player_name: name });
+        });
+
+        // Enter key support
+        hostNameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !createBtn.disabled) createBtn.click();
+        });
+        joinNameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !joinBtn.disabled) joinBtn.click();
+        });
+        gameCodeInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !joinBtn.disabled) joinBtn.click();
+        });
+
+        socket.on(ServerEvent.JOIN_SUCCESS, (data) => {
+            sessionStorage.setItem("mr_white_token", data.token);
+            sessionStorage.setItem("mr_white_name", data.player_name);
+            sessionStorage.setItem("mr_white_host", data.is_host);
+            const gameId = data.game_id || gameCodeInput.value.trim().toUpperCase();
+            window.location.href = `/game/${gameId}`;
+        });
+
+        socket.on(ServerEvent.ERROR, (data) => {
+            showError(data.message);
+            createBtn.disabled = !hostNameInput.value.trim();
+            validateJoin();
+        });
+    </script>
+</body>
+</html>
