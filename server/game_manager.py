@@ -476,6 +476,7 @@ class GameManager:
                     "name": p.name,
                     "is_host": p.is_host,
                     "is_connected": p.is_connected,
+                    "is_alive": p.is_alive,
                 }
                 for p in game.players
             ],

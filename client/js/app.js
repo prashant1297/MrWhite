@@ -119,6 +119,13 @@ function setupSocketListeners() {
     });
 
     socket.on(ServerEvent.VOTE_RESULT, (data) => {
+        if (data.eliminated) {
+            const p = state.players.find(p => p.name === data.eliminated.name);
+            if (p) p.is_alive = false;
+            if (data.eliminated.name === state.playerName) {
+                state.isAlive = false;
+            }
+        }
         UI.renderVoteResult(data);
     });
 
@@ -201,14 +208,14 @@ function submitClue() {
     input.disabled = true;
 }
 
-function castVote(targetSid) {
-    state.selectedVoteTarget = targetSid;
-    UI.highlightVoteTarget(targetSid);
+function castVote(targetName) {
+    state.selectedVoteTarget = targetName;
+    UI.highlightVoteTarget(targetName);
 }
 
 function confirmVote() {
     if (!state.selectedVoteTarget) return;
-    socket.emit(ClientEvent.CAST_VOTE, { target_sid: state.selectedVoteTarget });
+    socket.emit(ClientEvent.CAST_VOTE, { target_name: state.selectedVoteTarget });
     state.selectedVoteTarget = null;
     UI.disableVoting();
 }

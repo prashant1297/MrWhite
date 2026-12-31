@@ -217,12 +217,17 @@ async def handle_cast_vote(sid, data):
         return
 
     try:
-        target_sid = data.get("target_sid")
+        target_name = data.get("target_name")
+        target_player = game.get_player_by_name(target_name)
+        if not target_player:
+            await sio.emit(ServerEvent.ERROR, {"message": "Player not found"}, to=sid)
+            return
+        target_sid = target_player.sid
         result = game_manager.cast_vote(game, sid, target_sid)
 
         if game.settings.vote_type == VoteType.SEQUENTIAL:
             voter = game.get_player_by_sid(sid)
-            target = game.get_player_by_sid(target_sid)
+            target = target_player
             await sio.emit(
                 ServerEvent.VOTE_CAST,
                 {"voter_name": voter.name, "target_name": target.name},
