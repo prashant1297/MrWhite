@@ -77,6 +77,8 @@ class GameManager:
         player.sid = sid
         player.is_connected = True
         self.sid_to_game[sid] = game_id.upper()
+        if game.host_id == old_sid:
+            game.host_id = sid
         self._add_system_message(game, f"{player.name} reconnected")
         return game, player
 

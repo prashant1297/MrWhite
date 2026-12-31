@@ -70,6 +70,12 @@ class Game:
                 return player
         return None
 
+    def get_player_by_name(self, name: str) -> Optional[Player]:
+        for player in self.players:
+            if player.name.lower() == name.lower():
+                return player
+        return None
+
     def get_alive_players(self) -> list[Player]:
         return [p for p in self.players if p.is_alive]
 

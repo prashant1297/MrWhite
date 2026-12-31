@@ -233,8 +233,8 @@ function updateSettings(key, value) {
     socket.emit(ClientEvent.UPDATE_SETTINGS, { [key]: value });
 }
 
-function kickPlayer(targetSid) {
-    socket.emit(ClientEvent.KICK_PLAYER, { target_sid: targetSid });
+function kickPlayer(targetName) {
+    socket.emit(ClientEvent.KICK_PLAYER, { target_name: targetName });
 }
 
 function newGame() {

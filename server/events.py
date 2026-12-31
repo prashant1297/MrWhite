@@ -305,7 +305,12 @@ async def handle_kick_player(sid, data):
         return
 
     try:
-        target_sid = data.get("target_sid")
+        target_name = data.get("target_name")
+        target = game.get_player_by_name(target_name)
+        if not target:
+            await sio.emit(ServerEvent.ERROR, {"message": "Player not found"}, to=sid)
+            return
+        target_sid = target.sid
         player = game_manager.remove_player(game, target_sid)
         await sio.emit(ServerEvent.ERROR, {"message": "You were kicked"}, to=target_sid)
         await sio.emit(
