@@ -79,6 +79,12 @@ class GameManager:
         self.sid_to_game[sid] = game_id.upper()
         if game.host_id == old_sid:
             game.host_id = sid
+        if old_sid in game.votes:
+            game.votes[sid] = game.votes.pop(old_sid)
+        if old_sid in game.turn_order:
+            game.turn_order = [sid if s == old_sid else s for s in game.turn_order]
+        if old_sid in game.vote_order:
+            game.vote_order = [sid if s == old_sid else s for s in game.vote_order]
         self._add_system_message(game, f"{player.name} reconnected")
         return game, player
 

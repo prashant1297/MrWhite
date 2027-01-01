@@ -241,6 +241,14 @@ async def handle_cast_vote(sid, data):
                     {"current_voter": next_voter.name},
                     room=game.game_id,
                 )
+        else:
+            alive_count = len(game.get_alive_player_sids())
+            voted_count = len(game.votes)
+            await sio.emit(
+                "vote_progress",
+                {"voted": voted_count, "total": alive_count},
+                room=game.game_id,
+            )
 
         if result:
             await _handle_vote_result(game, result)

@@ -265,6 +265,19 @@ const UI = {
         if (btn) btn.disabled = false;
     },
 
+    updateVoteProgress(voted, total) {
+        let el = document.getElementById("vote-progress");
+        if (!el) {
+            const tally = document.getElementById("vote-tally");
+            if (!tally) return;
+            el = document.createElement("div");
+            el.id = "vote-progress";
+            el.style.cssText = "text-align: center; margin-top: 12px; color: var(--text-muted); font-size: 0.85rem;";
+            tally.parentNode.insertBefore(el, tally);
+        }
+        el.textContent = `${voted} of ${total} players have voted`;
+    },
+
     disableVoting() {
         document.querySelectorAll(".vote-list li").forEach(li => {
             li.style.pointerEvents = "none";

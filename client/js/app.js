@@ -118,6 +118,10 @@ function setupSocketListeners() {
         UI.addVoteCast(data.voter_name, data.target_name);
     });
 
+    socket.on("vote_progress", (data) => {
+        UI.updateVoteProgress(data.voted, data.total);
+    });
+
     socket.on(ServerEvent.VOTE_RESULT, (data) => {
         if (data.eliminated) {
             const p = state.players.find(p => p.name === data.eliminated.name);
